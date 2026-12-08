@@ -1,0 +1,6 @@
+node_modules/
+build/
+*.ipa
+android/
+*.jks
+keystore.properties

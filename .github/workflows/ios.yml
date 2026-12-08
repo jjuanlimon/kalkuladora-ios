@@ -1,0 +1,61 @@
+name: Construir IPA para iPhone
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Instalar dependencias
+        run: npm install --no-audit --no-fund
+
+      - name: Preparar proyecto iOS
+        run: npx cap sync ios
+
+      - name: Compilar (sin firmar)
+        run: |
+          xcodebuild -version
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Empaquetar IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry Kalkuladora.ipa Payload
+          ls -lh Kalkuladora.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kalkuladora-ipa
+          path: Kalkuladora.ipa
+
+      - name: Publicar como descarga
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima --yes --cleanup-tag || true
+          gh release create ultima Kalkuladora.ipa \
+            --title "Kalkuladora para iPhone" \
+            --notes "IPA sin firmar. Instálala con Sideloadly, AltStore o SideStore."

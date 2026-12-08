@@ -1,0 +1,10 @@
+{
+  "appId": "com.caudal.finanzas",
+  "appName": "Kalkuladora",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "captureInput": false, "webContentsDebuggingEnabled": false },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css" },
+    "LocalNotifications": { "smallIcon": "ic_stat_caudal", "iconColor": "#00a86b" }
+  }
+}
